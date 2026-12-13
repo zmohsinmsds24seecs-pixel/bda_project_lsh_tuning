@@ -1,0 +1,6 @@
+method,K,L,w,recall,selectivity,measured_cost,query_ms,memory_mb,tuning_s,index_builds,feasible,pred_recall
+model-empirical,24,127,,0.868,0.042,11701.9,2.863,306.4,0.2,0,True,0.9002
+model-gamma,24,127,,0.868,0.042,11701.9,2.855,306.4,0.04,0,True,0.9002
+grid-search,24,160,,0.8983,0.04843,13846.8,3.337,386.0,208.22,6,True,
+optuna,16,36,,0.9057,0.10303,21253.3,5.597,86.7,98.05,15,True,
+theory,36,266,,0.5193,0.00534,11175.2,1.216,643.3,0.0,0,True,
