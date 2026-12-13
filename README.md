@@ -64,25 +64,6 @@ python run_experiment.py --hdf5 data/glove-100-angular.hdf5 --metric angular --m
 Results are written to `results/`. `compare` also prints the gamma-fit statistic; copy it into your notes.
 The Optuna baseline needs `optuna` installed (the uploaded result files do not contain an Optuna row).
 
-## 3. Spark pipeline
-```
-python spark/spark_distance_sample.py --data-dir data/prepared/sift-128-euclidean --k 10 \
-       --n-sample-queries 200 --out results/sift_sample.npz --master "local[4]"
-python spark/tune_from_sample.py --sample results/sift_sample.npz --target-recall 0.9 --out results/sift_params.json
-python spark/spark_lsh_eval.py --data-dir data/prepared/sift-128-euclidean --params results/sift_params.json \
-       --query-offset 200 --n-queries 300 --out results/sift_spark_eval.json --master "local[4]"
-```
-On a cluster use `spark-submit --master yarn ...` with an `hdfs://` `--data-dir`.
-Each shard builds an LSH index with the same seed (identical hash functions); merged per-shard top-k lists equal the
-single-machine result (checked in `tests/test_distributed.py`).
-
-## 4. Hadoop Streaming (exact kNN sampling job)
-```
-export HADOOP_STREAMING_JAR=/path/to/hadoop-streaming.jar
-./hadoop/run_streaming.sh data/prepared/sift-128-euclidean/queries.npy /user/$USER/sift/input /user/$USER/sift/output l2 10 200
-```
-The mapper keeps a running top-k per query (in-mapper combining); the reducer merges the lists. Needs Python 3 and numpy on every node.
-
 ## Reported results (k = 10, target recall 0.9)
 Base vectors: 200,000 for SIFT1M and GloVe-100, 100,000 for GIST1M. Cost is in distance-computation units (see `lsh_tuner/model.py`).
 
@@ -126,11 +107,3 @@ Result files (`results/`):
 - Wall-clock times vary up to about 2x between runs (the two GloVe runs differ); compare selectivity and cost, and tuning times only by order of magnitude.
 - Single-probe LSH only; multi-probe and per-query adaptive probing are future work.
 
-## Publish to GitHub
-```
-git init && git add . && git commit -m "LSH parameter tuning project"
-git branch -M main
-git remote add origin https://github.com/<your-username>/<repo-name>.git
-git push -u origin main
-```
-(`data/` is git-ignored; datasets are downloaded by `preprocessing/download_data.py`.)
